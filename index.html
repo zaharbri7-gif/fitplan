@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111111">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="FitPlan">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>FitPlan</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f2f3f5;
+      --card: #ffffff;
+      --ink: #111111;
+      --muted: #6e7378;
+      --line: #e2e4e8;
+      --green: #2e9f6f;
+      --red: #e05243;
+      --blue: #3678f5;
+      --yellow: #d69b23;
+      --shadow: 0 18px 48px rgba(17, 17, 17, .10);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 20% -10%, rgba(46,159,111,.22), transparent 28rem),
+        radial-gradient(circle at 95% 5%, rgba(54,120,245,.18), transparent 24rem),
+        var(--bg);
+    }
+
+    button, select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .shell {
+      width: min(100%, 460px);
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: max(18px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .title h1 {
+      margin: 0;
+      font-size: 31px;
+      letter-spacing: 0;
+      line-height: 1.05;
+    }
+
+    .title p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: var(--ink);
+      color: white;
+      box-shadow: var(--shadow);
+      flex: 0 0 auto;
+    }
+
+    .hero {
+      min-height: 164px;
+      padding: 18px;
+      border-radius: 26px;
+      color: white;
+      background:
+        linear-gradient(135deg, rgba(17,17,17,.96), rgba(36,44,53,.9)),
+        linear-gradient(135deg, #111, #2e9f6f);
+      box-shadow: var(--shadow);
+      display: grid;
+      align-content: space-between;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      right: -84px;
+      bottom: -112px;
+      border: 28px solid rgba(255,255,255,.12);
+      border-radius: 50%;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero h2 {
+      margin: 0;
+      font-size: 25px;
+      line-height: 1.12;
+      letter-spacing: 0;
+      max-width: 300px;
+    }
+
+    .hero p {
+      margin: 8px 0 0;
+      color: rgba(255,255,255,.76);
+      line-height: 1.35;
+      font-size: 14px;
+      max-width: 310px;
+    }
+
+    .stats {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .stat {
+      min-height: 58px;
+      padding: 8px 9px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.12);
+      backdrop-filter: blur(8px);
+      overflow: hidden;
+    }
+
+    .stat span {
+      display: block;
+      color: rgba(255,255,255,.62);
+      font-size: 11px;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 16px;
+      white-space: nowrap;
+    }
+
+    .section {
+      margin-top: 22px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 2px 10px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .section-head span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .muscle-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .muscle {
+      min-height: 84px;
+      padding: 13px;
+      border-radius: 20px;
+      background: var(--card);
+      color: var(--ink);
+      border: 1px solid transparent;
+      display: grid;
+      align-content: space-between;
+      text-align: left;
+      box-shadow: 0 6px 22px rgba(17, 17, 17, .05);
+    }
+
+    .muscle.active {
+      color: white;
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .muscle-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .glyph {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: #edf0f3;
+      color: var(--ink);
+    }
+
+    .muscle.active .glyph {
+      background: rgba(255,255,255,.16);
+      color: white;
+    }
+
+    .muscle strong {
+      display: block;
+      margin-top: 10px;
+      font-size: 15px;
+    }
+
+    .muscle span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .muscle.active span {
+      color: rgba(255,255,255,.68);
+    }
+
+    .level {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 5px;
+      border-radius: 18px;
+      background: #e7e9ed;
+    }
+
+    .level button {
+      min-height: 42px;
+      border-radius: 14px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .level button.active {
+      background: white;
+      color: var(--ink);
+      box-shadow: 0 5px 18px rgba(17, 17, 17, .09);
+    }
+
+    .warmup, .exercise {
+      background: var(--card);
+      border-radius: 22px;
+      box-shadow: 0 8px 28px rgba(17, 17, 17, .06);
+      border: 1px solid rgba(226, 228, 232, .8);
+    }
+
+    .warmup {
+      padding: 16px;
+      display: grid;
+      gap: 7px;
+    }
+
+    .warmup strong {
+      font-size: 15px;
+    }
+
+    .warmup p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .exercise-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .exercise {
+      padding: 15px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .exercise-title {
+      display: grid;
+      grid-template-columns: 38px 1fr auto;
+      align-items: start;
+      gap: 12px;
+    }
+
+    .num {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      background: var(--ink);
+      color: white;
+      font-weight: 800;
+    }
+
+    .exercise h3 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.2;
+    }
+
+    .exercise small {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .done {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: #edf0f3;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+    }
+
+    .done.checked {
+      background: var(--green);
+      color: white;
+    }
+
+    .chips {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .chip {
+      min-height: 48px;
+      border-radius: 15px;
+      background: #f0f2f4;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 6px;
+      overflow: hidden;
+    }
+
+    .chip span {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.1;
+    }
+
+    .chip strong {
+      display: block;
+      margin-top: 3px;
+      font-size: 13px;
+      line-height: 1.1;
+    }
+
+    .tip {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .actions {
+      position: sticky;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: 1fr 54px;
+      gap: 10px;
+      margin-top: 18px;
+      z-index: 5;
+    }
+
+    .primary, .secondary {
+      min-height: 54px;
+      border-radius: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      box-shadow: var(--shadow);
+    }
+
+    .primary {
+      background: var(--ink);
+      color: white;
+      font-weight: 800;
+    }
+
+    .secondary {
+      background: white;
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(88px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      min-width: 220px;
+      max-width: calc(100% - 32px);
+      padding: 12px 14px;
+      border-radius: 16px;
+      color: white;
+      background: rgba(17,17,17,.92);
+      text-align: center;
+      font-size: 14px;
+      transition: opacity .18s ease, transform .18s ease;
+      z-index: 20;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (min-width: 760px) {
+      .shell {
+        width: min(100%, 860px);
+      }
+
+      .dashboard {
+        display: grid;
+        grid-template-columns: 1fr 1.05fr;
+        gap: 18px;
+        align-items: start;
+      }
+
+      .section.plan {
+        margin-top: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <div class="title">
+        <h1>FitPlan</h1>
+        <p>План тренування під твою ціль</p>
+      </div>
+      <div class="icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+          <path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-content">
+        <h2 id="heroTitle">Груди · початковий</h2>
+        <p id="heroText">Обери м'язи й рівень, а FitPlan збере вправи, підходи, повторення та відпочинок.</p>
+      </div>
+      <div class="stats" aria-live="polite">
+        <div class="stat"><span>Час</span><strong id="duration">33 хв</strong></div>
+        <div class="stat"><span>Вправи</span><strong id="exerciseCount">4</strong></div>
+        <div class="stat"><span>Пауза</span><strong id="restTime">75 с</strong></div>
+      </div>
+    </section>
+
+    <div class="dashboard">
+      <section class="section">
+        <div class="section-head">
+          <h2>Група м'язів</h2>
+          <span id="zoneLabel">Червона зона</span>
+        </div>
+        <div class="muscle-grid" id="muscleGrid"></div>
+
+        <div class="section">
+          <div class="section-head">
+            <h2>Рівень</h2>
+            <span>інтенсивність</span>
+          </div>
+          <div class="level" id="levelPicker"></div>
+        </div>
+      </section>
+
+      <section class="section plan">
+        <div class="section-head">
+          <h2>Твій план</h2>
+          <span id="doneCounter">0 виконано</span>
+        </div>
+        <div class="warmup">
+          <strong>Розминка</strong>
+          <p id="warmupText"></p>
+        </div>
+
+        <div class="section">
+          <div class="exercise-list" id="exerciseList"></div>
+        </div>
+
+        <div class="actions">
+          <button class="primary" id="finishBtn" type="button">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+              <path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Завершити тренування
+          </button>
+          <button class="secondary" id="resetBtn" type="button" aria-label="Скинути">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M3 12a9 9 0 1 0 3-6.7M3 4v6h6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast">Готово</div>
+
+  <script>
+    const muscles = [
+      { id: "chest", name: "Груди", zone: "Червона зона", icon: "⌁", warmup: "5 хв легкого кардіо, круги плечима, 2 легкі підходи віджимань.", exercises: [
+        ["Жим гантелей лежачи", "Гантелі", "Опускай лікті контрольовано, лопатки тримай стабільно.", true],
+        ["Віджимання", "Вага тіла", "Корпус рівний, долоні трохи ширше плечей.", false],
+        ["Розведення гантелей", "Гантелі", "Рух плавний, не заводь руки надто низько.", false],
+        ["Жим під кутом", "Лава + гантелі", "Кут лави помірний, щоб плечі не забирали весь рух.", true]
+      ]},
+      { id: "back", name: "Спина", zone: "Синя зона", icon: "↧", warmup: "5 хв кардіо, розігрів лопаток, легка тяга з гумкою.", exercises: [
+        ["Тяга верхнього блока", "Тренажер", "Тягни ліктями вниз, не смикай корпусом.", true],
+        ["Тяга гантелі в нахилі", "Гантеля", "Спина рівна, рух починай лопаткою.", true],
+        ["Гіперекстензія", "Тренажер", "Підіймайся до прямої лінії, не перегинайся назад.", false],
+        ["Тяга гумки до грудей", "Гумка", "Затримай лопатки зведеними на секунду.", false]
+      ]},
+      { id: "legs", name: "Ноги", zone: "Зелена зона", icon: "▰", warmup: "7 хв ходьби, присідання без ваги, випади й мобілізація кульшових.", exercises: [
+        ["Присідання", "Вага тіла або штанга", "Коліна веди в напрямку носків, стопи стабільні.", true],
+        ["Румунська тяга", "Гантелі або штанга", "Відводь таз назад, відчуй задню поверхню стегна.", true],
+        ["Випади назад", "Вага тіла або гантелі", "Крок назад м'який, корпус вертикальний.", false],
+        ["Підйоми на носки", "Вага тіла", "Повна амплітуда й коротка пауза зверху.", false]
+      ]},
+      { id: "shoulders", name: "Плечі", zone: "Жовта зона", icon: "◇", warmup: "Круги руками, гумка на ротаторну манжету, легкі підйоми рук.", exercises: [
+        ["Жим гантелей сидячи", "Гантелі", "Не прогинай поперек, тримай ребра вниз.", true],
+        ["Підйоми в сторони", "Гантелі", "Лікті трохи вище кистей, без розгойдування.", false],
+        ["Тяга до підборіддя", "Гантелі або канат", "Рух близько до тіла, без болю в плечах.", false],
+        ["Зворотні розведення", "Гантелі", "Працюй задньою дельтою, не шиєю.", false]
+      ]},
+      { id: "arms", name: "Руки", zone: "Темна зона", icon: "●", warmup: "Легке кардіо, розминка ліктів і зап'ясть, один легкий суперсет.", exercises: [
+        ["Підйом гантелей на біцепс", "Гантелі", "Лікті біля корпуса, рух без ривків.", false],
+        ["Французький жим", "Гантеля", "Контролюй лікоть і не кидай вагу вниз.", true],
+        ["Молоткові згинання", "Гантелі", "Нейтральний хват, стабільний темп.", false],
+        ["Розгинання на трицепс", "Блок або гумка", "Внизу повністю напруж трицепс.", false]
+      ]},
+      { id: "core", name: "Прес", zone: "Фіолетова зона", icon: "◆", warmup: "Дихання, планка 20 секунд, мобілізація спини й таза.", exercises: [
+        ["Планка", "Вага тіла", "Стисни сідниці й тримай ребра вниз.", false],
+        ["Скручування", "Вага тіла", "Підіймай плечі, не тягни шию руками.", false],
+        ["Dead bug", "Вага тіла", "Поперек м'яко притиснутий до підлоги.", false],
+        ["Бічна планка", "Вага тіла", "Корпус в одну лінію, таз не провисає.", false]
+      ]},
+      { id: "full", name: "Все тіло", zone: "Змішана зона", icon: "✦", warmup: "7 хв кардіо, динамічна розминка, легкі присідання й тяги.", exercises: [
+        ["Присідання з гантеллю", "Гантеля", "Тримай вагу близько до грудей.", true],
+        ["Тяга гантелей", "Гантелі", "Спина рівна, рух контрольований.", true],
+        ["Віджимання", "Вага тіла", "Лопатки стабільні, темп рівний.", false],
+        ["Планка", "Вага тіла", "Корпус твердий, дихання спокійне.", false],
+        ["Фермерська хода", "Гантелі", "Плечі вниз, крок рівний, корпус не хитається.", true]
+      ]}
+    ];
+
+    const levels = [
+      { id: "beginner", name: "Початковий", sets: 3, rest: 75, heavy: "8-10", light: "10-12", extra: 25 },
+      { id: "middle", name: "Середній", sets: 4, rest: 60, heavy: "8-12", light: "12-15", extra: 35 },
+      { id: "strong", name: "Сильний", sets: 5, rest: 45, heavy: "6-10", light: "12-20", extra: 45 }
+    ];
+
+    const state = {
+      muscle: localStorage.getItem("fitplan-muscle") || "chest",
+      level: localStorage.getItem("fitplan-level") || "beginner",
+      done: new Set(JSON.parse(localStorage.getItem("fitplan-done") || "[]"))
+    };
+
+    const muscleGrid = document.querySelector("#muscleGrid");
+    const levelPicker = document.querySelector("#levelPicker");
+    const exerciseList = document.querySelector("#exerciseList");
+    const toast = document.querySelector("#toast");
+
+    function currentMuscle() {
+      return muscles.find(item => item.id === state.muscle) || muscles[0];
+    }
+
+    function currentLevel() {
+      return levels.find(item => item.id === state.level) || levels[0];
+    }
+
+    function duration(muscle, level) {
+      return level.extra + muscle.exercises.length * (level.id === "strong" ? 4 : level.id === "middle" ? 3 : 2);
+    }
+
+    function reps(level, heavy) {
+      return heavy ? level.heavy : level.light;
+    }
+
+    function save() {
+      localStorage.setItem("fitplan-muscle", state.muscle);
+      localStorage.setItem("fitplan-level", state.level);
+      localStorage.setItem("fitplan-done", JSON.stringify([...state.done]));
+    }
+
+    function renderMuscles() {
+      muscleGrid.innerHTML = muscles.map(muscle => `
+        <button class="muscle ${muscle.id === state.muscle ? "active" : ""}" data-muscle="${muscle.id}" type="button">
+          <div class="muscle-top">
+            <span class="glyph">${muscle.icon}</span>
+          </div>
+          <div>
+            <strong>${muscle.name}</strong>
+            <span>${muscle.zone}</span>
+          </div>
+        </button>
+      `).join("");
+
+      muscleGrid.querySelectorAll("button").forEach(button => {
+        button.addEventListener("click", () => {
+          state.muscle = button.dataset.muscle;
+          state.done.clear();
+          save();
+          render();
+        });
+      });
+    }
+
+    function renderLevels() {
+      levelPicker.innerHTML = levels.map(level => `
+        <button class="${level.id === state.level ? "active" : ""}" data-level="${level.id}" type="button">${level.name}</button>
+      `).join("");
+
+      levelPicker.querySelectorAll("button").forEach(button => {
+        button.addEventListener("click", () => {
+          state.level = button.dataset.level;
+          state.done.clear();
+          save();
+          render();
+        });
+      });
+    }
+
+    function renderPlan() {
+      const muscle = currentMuscle();
+      const level = currentLevel();
+      document.querySelector("#heroTitle").textContent = `${muscle.name} · ${level.name.toLowerCase()}`;
+      document.querySelector("#zoneLabel").textContent = muscle.zone;
+      document.querySelector("#duration").textContent = `${duration(muscle, level)} хв`;
+      document.querySelector("#exerciseCount").textContent = muscle.exercises.length;
+      document.querySelector("#restTime").textContent = `${level.rest} с`;
+      document.querySelector("#warmupText").textContent = muscle.warmup;
+      document.querySelector("#doneCounter").textContent = `${state.done.size} виконано`;
+
+      exerciseList.innerHTML = muscle.exercises.map((exercise, index) => {
+        const id = `${muscle.id}-${level.id}-${index}`;
+        const checked = state.done.has(id);
+        return `
+          <article class="exercise">
+            <div class="exercise-title">
+              <div class="num">${index + 1}</div>
+              <div>
+                <h3>${exercise[0]}</h3>
+                <small>${exercise[1]}</small>
+              </div>
+              <button class="done ${checked ? "checked" : ""}" data-done="${id}" type="button" aria-label="Позначити вправу">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+            <div class="chips">
+              <div class="chip"><span>Підходи</span><strong>${level.sets}</strong></div>
+              <div class="chip"><span>Повтори</span><strong>${reps(level, exercise[3])}</strong></div>
+              <div class="chip"><span>Пауза</span><strong>${level.rest}с</strong></div>
+            </div>
+            <p class="tip">${exercise[2]}</p>
+          </article>
+        `;
+      }).join("");
+
+      exerciseList.querySelectorAll(".done").forEach(button => {
+        button.addEventListener("click", () => {
+          const id = button.dataset.done;
+          if (state.done.has(id)) state.done.delete(id);
+          else state.done.add(id);
+          save();
+          renderPlan();
+        });
+      });
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function render() {
+      renderMuscles();
+      renderLevels();
+      renderPlan();
+    }
+
+    document.querySelector("#finishBtn").addEventListener("click", () => {
+      const muscle = currentMuscle();
+      if (state.done.size < muscle.exercises.length) {
+        showToast("Познач виконані вправи або заверши пізніше");
+        return;
+      }
+      showToast("Тренування завершено. Красиво.");
+    });
+
+    document.querySelector("#resetBtn").addEventListener("click", () => {
+      state.done.clear();
+      save();
+      renderPlan();
+      showToast("Позначки скинуто");
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("service-worker.js").catch(() => {});
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
